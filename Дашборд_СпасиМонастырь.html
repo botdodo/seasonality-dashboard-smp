@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Серапионова пустынь — анализ Яндекс.Директ</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0f1420; --panel:#171e2e; --panel2:#1e2739; --border:#2a3550;
+  --txt:#e6ecf5; --muted:#8fa0bd; --accent:#e0b872; --accent2:#6fa8dc;
+  --good:#4caf82; --mid:#e0b24a; --bad:#e0685f; --line:#2a3550;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,Arial,sans-serif;font-size:14px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto;padding:24px 20px 80px}
+header{border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:8px}
+h1{font-size:26px;font-weight:600;letter-spacing:.2px}
+h1 .sub{color:var(--accent);font-weight:400}
+.meta{color:var(--muted);font-size:13px;margin-top:6px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:20px 0 24px;border-bottom:1px solid var(--border)}
+.tab{padding:10px 18px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;font-weight:500;transition:.15s;white-space:nowrap}
+.tab:hover{color:var(--txt)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.page{display:none} .page.active{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:900px){.g4,.g3,.g2{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.g4,.g3,.g2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px}
+.kpi .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.kpi .val{font-size:30px;font-weight:700;margin-top:6px}
+.kpi .note{color:var(--muted);font-size:12px;margin-top:4px}
+.card h3{font-size:15px;margin-bottom:14px;font-weight:600;color:var(--txt)}
+.card h3 .h{color:var(--muted);font-weight:400;font-size:12px;display:block;margin-top:2px}
+canvas{max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.3px;cursor:pointer;user-select:none}
+tbody tr:hover{background:var(--panel2)}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600}
+.drr-good{background:rgba(76,175,130,.16);color:#7fd6a8}
+.drr-mid{background:rgba(224,178,74,.16);color:#e6c878}
+.drr-bad{background:rgba(224,104,95,.18);color:#ef948c}
+.hm{display:grid;gap:3px}
+.hm .cell{padding:9px 6px;border-radius:6px;text-align:center;font-size:12px;font-weight:600;color:#0f1420}
+.hm .hd{background:transparent;color:var(--muted);font-weight:500;font-size:11px}
+.finding{background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.finding b{color:var(--accent)}
+.finding .tag{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.idea{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px}
+.idea .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.idea h4{font-size:14px;font-weight:600;margin-bottom:6px}
+.idea p{color:var(--muted);font-size:13px}
+.idea .num{color:var(--accent);font-weight:700;margin-right:6px}
+.badges{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.b{font-size:10px;padding:3px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
+.b-imp{background:rgba(224,104,95,.15);color:#ef948c}
+.b-eff{background:rgba(111,168,220,.15);color:#9ec5ea}
+.filterbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.fbtn{padding:7px 14px;border:1px solid var(--border);background:var(--panel);color:var(--muted);border-radius:20px;cursor:pointer;font-size:12px;font-weight:600;transition:.15s}
+.fbtn:hover{color:var(--txt)}
+.fbtn.active{background:var(--accent);color:#0f1420;border-color:var(--accent)}
+.lead{color:var(--muted);font-size:14px;margin-bottom:20px;max-width:900px}
+.mb{margin-bottom:16px}
+.section-t{font-size:18px;font-weight:600;margin:28px 0 14px;padding-top:8px}
+.small{font-size:12px;color:var(--muted)}
+.bar-inline{height:6px;background:var(--panel2);border-radius:4px;overflow:hidden;margin-top:4px}
+.bar-inline span{display:block;height:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Серапионова пустынь <span class="sub">· аналитика Яндекс.Директ</span></h1>
+  <div class="meta">Период: 01.08.2025 — 29.07.2026 · Ключевая метрика — ДРР (расход / доход) · Данные: соцдем + гео выгрузки + выгрузка РК</div>
+</header>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-p="overview">Обзор</div>
+  <div class="tab" data-p="findings">Скрытые выводы</div>
+  <div class="tab" data-p="segments">Сегменты</div>
+  <div class="tab" data-p="geo">География</div>
+  <div class="tab" data-p="channels">Каналы и кампании</div>
+  <div class="tab" data-p="ideas">Идеи роста</div>
+</div>
+
+<!-- OVERVIEW -->
+<div class="page active" id="overview">
+  <div class="grid g4 mb">
+    <div class="card kpi"><div class="lbl">Расход</div><div class="val" id="k_cost"></div><div class="note">весь период, 20 кампаний</div></div>
+    <div class="card kpi"><div class="lbl">Доход</div><div class="val" id="k_rev"></div><div class="note">пожертвования по запискам</div></div>
+    <div class="card kpi"><div class="lbl">ДРР</div><div class="val" id="k_drr" style="color:var(--mid)"></div><div class="note">ROMI 1.29 · безубыток при 100%</div></div>
+    <div class="card kpi"><div class="lbl">Конверсии</div><div class="val" id="k_conv"></div><div class="note">CPA 830 ₽ · ср. чек 1 073 ₽</div></div>
+  </div>
+  <div class="grid g4 mb">
+    <div class="card kpi"><div class="lbl">Клики</div><div class="val" id="k_clicks" style="font-size:24px"></div><div class="note">CTR 0.45%</div></div>
+    <div class="card kpi"><div class="lbl">CR (клик→запис.)</div><div class="val" id="k_cr" style="font-size:24px"></div><div class="note">на десктопе 7.1%, моб. 3.8%</div></div>
+    <div class="card kpi"><div class="lbl">Бюджет в убыточных сегментах</div><div class="val" style="font-size:24px;color:var(--bad)">33.9%</div><div class="note">572 586 ₽ в ячейках ДРР&gt;100%</div></div>
+    <div class="card kpi"><div class="lbl">Слив в гео без дохода</div><div class="val" style="font-size:24px;color:var(--bad)">240 887 ₽</div><div class="note">2 831 регион с расходом, 0 дохода</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>Динамика по месяцам<span class="h">расход / доход, столбцы · ДРR, линия</span></h3><canvas id="chMonth" height="150"></canvas></div>
+    <div class="card"><h3>ДРР по ключевым срезам<span class="h">чем ниже — тем эффективнее</span></h3><canvas id="chDrr" height="150"></canvas></div>
+  </div>
+  <div class="card mb" style="margin-top:16px">
+    <h3>Что происходит в двух словах</h3>
+    <p class="small" style="font-size:13px;line-height:1.7">
+    Аккаунт в целом работает в плюс (ДРР 77%, ROMI 1.29), но прибыль «размазана»: одна кампания — товарный фид с автотаргетингом в РСЯ (<b style="color:var(--accent)">tf_...new-feed_tcpa-800</b>) — занимает <b style="color:var(--accent)">84% бюджета</b> и тянет весь результат к средним 77%.
+    При этом деньги системно уходят в <b style="color:#ef948c">худшие по ДРР сегменты</b> (массовый доход × смартфоны × города-миллионники), а самые эффективные ниши (высокий доход, десктоп, поиск, ретаргетинг, спутники Москвы) — недофинансированы.
+    Главный рычаг — не новые креативы, а <b style="color:var(--accent)">перераспределение бюджета и передача ценности пожертвования в Метрику для оптимизации по ДРР</b>.
+    </p>
+  </div>
+</div>
+
+<!-- FINDINGS -->
+<div class="page" id="findings">
+  <p class="lead">Нестандартные срезы и скрытые зависимости, найденные при кросс-анализе соцдем × устройство × гео. Отсортированы по величине упущенной выгоды.</p>
+  <div id="findingsList"></div>
+</div>
+
+<!-- SEGMENTS -->
+<div class="page" id="segments">
+  <p class="lead">Разбивка расхода и ДРР по полу, возрасту, платёжеспособности и устройству. Ячейки-«тепловые карты» показывают, где именно теряются деньги.</p>
+  <div class="grid g2 mb">
+    <div class="card"><h3>Платёжеспособность<span class="h">обратная зависимость: богаче аудитория → ниже ДРР</span></h3><canvas id="chIncome" height="170"></canvas></div>
+    <div class="card"><h3>Устройство<span class="h">смартфоны — 68% бюджета и худший ДРР</span></h3><canvas id="chDevice" height="170"></canvas></div>
+  </div>
+  <div class="grid g2 mb">
+    <div class="card"><h3>Возраст<span class="h">55+ и 25–34 эффективны, младше 24 — убыток</span></h3><canvas id="chAge" height="170"></canvas></div>
+    <div class="card"><h3>Пол<span class="h">женщины дают 64% дохода</span></h3><canvas id="chGender" height="170"></canvas></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>Тепловая карта: Доход × Устройство<span class="h">цвет — ДРР, надпись — расход ₽</span></h3><div id="hmIncDev"></div></div>
+    <div class="card"><h3>Тепловая карта: Возраст × Доход<span class="h">цвет — ДРР, надпись — расход ₽</span></h3><div id="hmAgeInc"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Все сегменты — таблица</h3><div id="segTable"></div></div>
+</div>
+
+<!-- GEO -->
+<div class="page" id="geo">
+  <p class="lead">Топ-30 регионов по расходу. <b style="color:#ef948c">240 887 ₽ (14% бюджета)</b> ушло в 2 831 регион, не давший ни одного дохода. Города-миллионники в основном убыточны, а обеспеченные спутники Москвы (Химки, Балашиха, Королёв) — лучшие по ДРР.</p>
+  <div class="grid g2 mb">
+    <div class="card"><h3>Топ-15 регионов: расход и ДРР</h3><canvas id="chGeo" height="240"></canvas></div>
+    <div class="card"><h3>Лидеры и аутсайдеры по ДРР<span class="h">регионы с расходом &gt; 8 000 ₽</span></h3><div id="geoLeaders"></div></div>
+  </div>
+  <div class="card"><h3>Регионы — полная таблица (топ-30)</h3><div id="geoTable"></div></div>
+</div>
+
+<!-- CHANNELS -->
+<div class="page" id="channels">
+  <p class="lead">Тип площадки, тип таргетинга и кампании. Поиск и ретаргетинг эффективнее сетей, но почти не масштабированы. Ручные «Фразы» убыточны (ДРР 132%).</p>
+  <div class="grid g2 mb">
+    <div class="card"><h3>Поиск vs Сети</h3><canvas id="chPlace" height="150"></canvas></div>
+    <div class="card"><h3>Тип таргетинга</h3><canvas id="chTarg" height="150"></canvas></div>
+  </div>
+  <div class="card mb"><h3>Кампании — топ-12 по расходу</h3><div id="campTable"></div></div>
+  <div class="card"><h3>Тип таргетинга — детально</h3><div id="targTable"></div></div>
+</div>
+
+<!-- IDEAS -->
+<div class="page" id="ideas">
+  <p class="lead">Идеи по повышению эффективности (снижению ДРР) — без ограничений. Фильтруйте по направлению. Метки: <span class="b b-imp">влияние</span> на ДРР и <span class="b b-eff">сложность</span> внедрения.</p>
+  <div class="filterbar" id="ideaFilter">
+    <div class="fbtn active" data-f="all">Все</div>
+    <div class="fbtn" data-f="opt">Оптимизация</div>
+    <div class="fbtn" data-f="clust">Новые кластеры</div>
+    <div class="fbtn" data-f="msg">Смыслы и объявления</div>
+    <div class="fbtn" data-f="land">Посадочные</div>
+    <div class="fbtn" data-f="other">Прочее</div>
+  </div>
+  <div id="ideasList"></div>
+</div>
+
+</div>
+
+<script>
+const D = {"totals": {"cost": 1689401.2999999993, "rev": 2185200.0, "conv": 2036, "clicks": 45652, "impr": 10165730, "drr": 77.3, "cpa": 830, "avg_don": 1073, "romi": 1.29, "cr": 4.46, "ctr": 0.45}, "month": [{"m": "авг25", "cost": 4381, "rev": 2600, "drr": 168.5, "conv": 4, "cpa": 1095.0}, {"m": "сен25", "cost": 63611, "rev": 69300, "drr": 91.8, "conv": 59, "cpa": 1078.0}, {"m": "окт25", "cost": 143246, "rev": 215900, "drr": 66.3, "conv": 177, "cpa": 809.0}, {"m": "ноя25", "cost": 198463, "rev": 205800, "drr": 96.4, "conv": 207, "cpa": 959.0}, {"m": "дек25", "cost": 213881, "rev": 232800, "drr": 91.9, "conv": 245, "cpa": 873.0}, {"m": "янв26", "cost": 276796, "rev": 416300, "drr": 66.5, "conv": 378, "cpa": 732.0}, {"m": "фев26", "cost": 158797, "rev": 221900, "drr": 71.6, "conv": 198, "cpa": 802.0}, {"m": "мар26", "cost": 196961, "rev": 223600, "drr": 88.1, "conv": 239, "cpa": 824.0}, {"m": "апр26", "cost": 259963, "rev": 352300, "drr": 73.8, "conv": 335, "cpa": 776.0}, {"m": "май26", "cost": 61825, "rev": 90200, "drr": 68.5, "conv": 68, "cpa": 909.0}, {"m": "июн26", "cost": 69638, "rev": 102800, "drr": 67.7, "conv": 78, "cpa": 893.0}, {"m": "июл26", "cost": 41839, "rev": 51700, "drr": 80.9, "conv": 48, "cpa": 872.0}], "gender": [{"name": "Женский", "cost": 1088914, "rev": 1462100, "drr": 74.5, "conv": 1353, "cpa": 805.0, "cr": 4.06, "share": 64.5}, {"name": "Мужской", "cost": 588438, "rev": 695900, "drr": 84.6, "conv": 671, "cpa": 877.0, "cr": 5.65, "share": 34.8}, {"name": "Не определен", "cost": 12050, "rev": 27200, "drr": 44.3, "conv": 12, "cpa": 1004.0, "cr": 2.59, "share": 0.7}], "age": [{"name": "Старше 55", "cost": 580896, "rev": 887900, "drr": 65.4, "conv": 734, "cpa": 791.0, "cr": 4.12, "share": 34.4}, {"name": "45-54 года", "cost": 463074, "rev": 509900, "drr": 90.8, "conv": 543, "cpa": 853.0, "cr": 4.94, "share": 27.4}, {"name": "35-44 года", "cost": 303641, "rev": 343000, "drr": 88.5, "conv": 338, "cpa": 898.0, "cr": 4.51, "share": 18.0}, {"name": "25-34 года", "cost": 197856, "rev": 300900, "drr": 65.8, "conv": 275, "cpa": 719.0, "cr": 5.35, "share": 11.7}, {"name": "18-24 года", "cost": 102747, "rev": 104800, "drr": 98.0, "conv": 113, "cpa": 909.0, "cr": 3.79, "share": 6.1}, {"name": "Не определен", "cost": 28397, "rev": 33000, "drr": 86.1, "conv": 21, "cpa": 1352.0, "cr": 2.22, "share": 1.7}, {"name": "Младше 18", "cost": 12790, "rev": 5700, "drr": 224.4, "conv": 12, "cpa": 1066.0, "cr": 4.0, "share": 0.8}], "income": [{"name": "Остальные", "cost": 1307188, "rev": 1505100, "drr": 86.9, "conv": 1525, "cpa": 857.0, "cr": 4.05, "share": 77.4}, {"name": "6–10%", "cost": 182658, "rev": 283200, "drr": 64.5, "conv": 256, "cpa": 714.0, "cr": 6.5, "share": 10.8}, {"name": "2–5%", "cost": 161522, "rev": 305400, "drr": 52.9, "conv": 215, "cpa": 751.0, "cr": 6.29, "share": 9.6}, {"name": "Топ 1%", "cost": 38033, "rev": 91500, "drr": 41.6, "conv": 40, "cpa": 951.0, "cr": 6.04, "share": 2.3}], "device": [{"name": "Смартфоны", "cost": 1146553, "rev": 1337700, "drr": 85.7, "conv": 1335, "cpa": 859.0, "cr": 3.82, "share": 67.9}, {"name": "Десктопы", "cost": 516956, "rev": 805400, "drr": 64.2, "conv": 670, "cpa": 772.0, "cr": 7.11, "share": 30.6}, {"name": "Планшеты", "cost": 25852, "rev": 42100, "drr": 61.4, "conv": 31, "cpa": 834.0, "cr": 2.49, "share": 1.5}, {"name": "Connected TV", "cost": 40, "rev": 0, "drr": null, "conv": 0, "cpa": null, "cr": 0.0, "share": 0.0}], "placement": [{"name": "Сети", "cost": 1494233, "rev": 1877900, "drr": 79.6, "conv": 1821, "cpa": 821.0, "cr": 4.6, "share": 88.4}, {"name": "Поиск", "cost": 195169, "rev": 307300, "drr": 63.5, "conv": 215, "cpa": 908.0, "cr": 3.54, "share": 11.6}], "targ": [{"name": "Товарный фильтр", "cost": 1102357, "rev": 1442800, "drr": 76.4, "conv": 1396, "cpa": 790.0, "cr": 4.52, "share": 65.3}, {"name": "Автотаргетинг", "cost": 476966, "rev": 651500, "drr": 73.2, "conv": 542, "cpa": 880.0, "cr": 4.33, "share": 28.2}, {"name": "Фраза", "cost": 95567, "rev": 72500, "drr": 131.8, "conv": 85, "cpa": 1124.0, "cr": 4.02, "share": 5.7}, {"name": "Условие подбора аудитории", "cost": 12321, "rev": 14600, "drr": 84.4, "conv": 10, "cpa": 1232.0, "cr": 6.85, "share": 0.7}, {"name": "Офферный ретаргетинг", "cost": 2190, "rev": 3800, "drr": 57.6, "conv": 3, "cpa": 730.0, "cr": 9.68, "share": 0.1}], "campaign": [{"name": "tf_rf-except-saha-sk_new-feed_tcpa-800", "cost": 1415138, "rev": 1841000, "drr": 76.9, "conv": 1741, "cpa": 813.0, "cr": 4.53, "share": 83.8}, {"name": "tf_rf-except-saha-sk_feed-poisk", "cost": 132064, "rev": 224300, "drr": 58.9, "conv": 163, "cpa": 810.0, "cr": 4.5, "share": 7.8}, {"name": "rsy_rf_clicks-tCPA", "cost": 43784, "rev": 29400, "drr": 148.9, "conv": 33, "cpa": 1327.0, "cr": 8.03, "share": 2.6}, {"name": "seti_rf_zapiski_10-09-25", "cost": 17640, "rev": 7000, "drr": 252.0, "conv": 17, "cpa": 1038.0, "cr": 4.38, "share": 1.0}, {"name": "rsy_rf_clicks-ozk_test", "cost": 14655, "rev": 16700, "drr": 87.8, "conv": 15, "cpa": 977.0, "cr": 7.81, "share": 0.9}, {"name": "seti_rf_except-saha-sk_svitie_10-09-25", "cost": 14608, "rev": 12100, "drr": 120.7, "conv": 15, "cpa": 974.0, "cr": 5.1, "share": 0.9}, {"name": "rsy_rf_autotargeting_10-09-25", "cost": 8768, "rev": 7200, "drr": 121.8, "conv": 9, "cpa": 974.0, "cr": 7.38, "share": 0.5}, {"name": "seti_rf_molitva_10-09-25", "cost": 8752, "rev": 12600, "drr": 69.5, "conv": 10, "cpa": 875.0, "cr": 5.88, "share": 0.5}, {"name": "tf_rf-except-saha-sk_feed-poisk_test", "cost": 6588, "rev": 10600, "drr": 62.2, "conv": 9, "cpa": 732.0, "cr": 2.89, "share": 0.4}, {"name": "seti_rf_except-saha-sk_brand_10-09-25", "cost": 5856, "rev": 6500, "drr": 90.1, "conv": 6, "cpa": 976.0, "cr": 4.14, "share": 0.3}, {"name": "seti_rf_type_svyatie_10-09-25", "cost": 5840, "rev": 9900, "drr": 59.0, "conv": 6, "cpa": 973.0, "cr": 3.68, "share": 0.3}, {"name": "seti_rf_except-saha-sk_brand", "cost": 4903, "rev": 0, "drr": null, "conv": 0, "cpa": null, "cr": 0.0, "share": 0.3}], "region": [{"name": "Москва", "cost": 408950, "rev": 612100, "drr": 66.8, "conv": 503, "cpa": 813.0, "cr": 5.01, "share": 24.2}, {"name": "Санкт-Петербург", "cost": 112583, "rev": 148600, "drr": 75.8, "conv": 132, "cpa": 853.0, "cr": 5.07, "share": 6.7}, {"name": "Нижний Новгород", "cost": 37928, "rev": 41200, "drr": 92.1, "conv": 55, "cpa": 690.0, "cr": 6.59, "share": 2.2}, {"name": "Екатеринбург", "cost": 27169, "rev": 20900, "drr": 130.0, "conv": 27, "cpa": 1006.0, "cr": 3.9, "share": 1.6}, {"name": "Воронеж", "cost": 21859, "rev": 19200, "drr": 113.8, "conv": 39, "cpa": 560.0, "cr": 6.48, "share": 1.3}, {"name": "Краснодар", "cost": 17111, "rev": 11800, "drr": 145.0, "conv": 19, "cpa": 901.0, "cr": 3.27, "share": 1.0}, {"name": "Новосибирск", "cost": 16886, "rev": 19700, "drr": 85.7, "conv": 22, "cpa": 768.0, "cr": 4.2, "share": 1.0}, {"name": "Череповец", "cost": 16323, "rev": 11000, "drr": 148.4, "conv": 49, "cpa": 333.0, "cr": 44.55, "share": 1.0}, {"name": "Ростов-на-Дону", "cost": 16167, "rev": 30000, "drr": 53.9, "conv": 37, "cpa": 437.0, "cr": 6.46, "share": 1.0}, {"name": "Химки", "cost": 15148, "rev": 49400, "drr": 30.7, "conv": 23, "cpa": 659.0, "cr": 6.67, "share": 0.9}, {"name": "Самара", "cost": 13414, "rev": 11800, "drr": 113.7, "conv": 13, "cpa": 1032.0, "cr": 3.3, "share": 0.8}, {"name": "Казань", "cost": 13005, "rev": 19700, "drr": 66.0, "conv": 17, "cpa": 765.0, "cr": 5.06, "share": 0.8}, {"name": "Тула", "cost": 12678, "rev": 13000, "drr": 97.5, "conv": 14, "cpa": 906.0, "cr": 4.67, "share": 0.8}, {"name": "Россия", "cost": 11541, "rev": 11100, "drr": 104.0, "conv": 12, "cpa": 962.0, "cr": 3.36, "share": 0.7}, {"name": "Саратов", "cost": 10732, "rev": 18600, "drr": 57.7, "conv": 15, "cpa": 715.0, "cr": 4.27, "share": 0.6}, {"name": "Челябинск", "cost": 10663, "rev": 8300, "drr": 128.5, "conv": 10, "cpa": 1066.0, "cr": 2.96, "share": 0.6}, {"name": "Волгоград", "cost": 9964, "rev": 8400, "drr": 118.6, "conv": 8, "cpa": 1245.0, "cr": 2.63, "share": 0.6}, {"name": "Рязань", "cost": 9509, "rev": 11400, "drr": 83.4, "conv": 18, "cpa": 528.0, "cr": 6.84, "share": 0.6}, {"name": "Сочи", "cost": 9453, "rev": 12900, "drr": 73.3, "conv": 14, "cpa": 675.0, "cr": 6.45, "share": 0.6}, {"name": "Севастополь", "cost": 9266, "rev": 10900, "drr": 85.0, "conv": 23, "cpa": 403.0, "cr": 10.7, "share": 0.5}, {"name": "Королёв", "cost": 9028, "rev": 17100, "drr": 52.8, "conv": 11, "cpa": 821.0, "cr": 4.93, "share": 0.5}, {"name": "Балашиха", "cost": 8028, "rev": 23200, "drr": 34.6, "conv": 14, "cpa": 573.0, "cr": 5.47, "share": 0.5}, {"name": "Владимир", "cost": 7951, "rev": 14000, "drr": 56.8, "conv": 19, "cpa": 418.0, "cr": 8.23, "share": 0.5}, {"name": "Омск", "cost": 7943, "rev": 9200, "drr": 86.3, "conv": 10, "cpa": 794.0, "cr": 4.81, "share": 0.5}, {"name": "Тюмень", "cost": 7921, "rev": 4700, "drr": 168.5, "conv": 10, "cpa": 792.0, "cr": 3.95, "share": 0.5}, {"name": "Симферополь", "cost": 7880, "rev": 700, "drr": 1125.8, "conv": 2, "cpa": 3940.0, "cr": 1.19, "share": 0.5}, {"name": "Москва и Московская область", "cost": 7835, "rev": 4800, "drr": 163.2, "conv": 6, "cpa": 1306.0, "cr": 3.75, "share": 0.5}, {"name": "Подольск", "cost": 7570, "rev": 9400, "drr": 80.5, "conv": 15, "cpa": 505.0, "cr": 6.82, "share": 0.4}, {"name": "Барнаул", "cost": 7390, "rev": 4300, "drr": 171.9, "conv": 5, "cpa": 1478.0, "cr": 2.99, "share": 0.4}, {"name": "Белгород", "cost": 7364, "rev": 4800, "drr": 153.4, "conv": 10, "cpa": 736.0, "cr": 5.08, "share": 0.4}], "inc_dev": [{"income": "2–5%", "device": "Connected TV", "cost": 0, "drr": null}, {"income": "2–5%", "device": "Десктопы", "cost": 54064, "drr": 52.3}, {"income": "2–5%", "device": "Планшеты", "cost": 2807, "drr": 53.0}, {"income": "2–5%", "device": "Смартфоны", "cost": 104651, "drr": 53.2}, {"income": "6–10%", "device": "Connected TV", "cost": 0, "drr": null}, {"income": "6–10%", "device": "Десктопы", "cost": 69476, "drr": 68.5}, {"income": "6–10%", "device": "Планшеты", "cost": 3544, "drr": 70.9}, {"income": "6–10%", "device": "Смартфоны", "cost": 109638, "drr": 62.0}, {"income": "Остальные", "device": "Connected TV", "cost": 40, "drr": null}, {"income": "Остальные", "device": "Десктопы", "cost": 378612, "drr": 67.8}, {"income": "Остальные", "device": "Планшеты", "cost": 19071, "drr": 60.0}, {"income": "Остальные", "device": "Смартфоны", "cost": 909464, "drr": 99.4}, {"income": "Топ 1%", "device": "Connected TV", "cost": 0, "drr": null}, {"income": "Топ 1%", "device": "Десктопы", "cost": 14804, "drr": 35.2}, {"income": "Топ 1%", "device": "Планшеты", "cost": 430, "drr": null}, {"income": "Топ 1%", "device": "Смартфоны", "cost": 22799, "drr": 46.2}], "age_inc": [{"age": "18-24 года", "income": "2–5%", "cost": 8081, "drr": 49.3}, {"age": "18-24 года", "income": "6–10%", "cost": 10877, "drr": 80.0}, {"age": "18-24 года", "income": "Остальные", "cost": 82982, "drr": 110.9}, {"age": "18-24 года", "income": "Топ 1%", "cost": 806, "drr": null}, {"age": "25-34 года", "income": "2–5%", "cost": 36771, "drr": 43.8}, {"age": "25-34 года", "income": "6–10%", "cost": 24358, "drr": 108.7}, {"age": "25-34 года", "income": "Остальные", "cost": 126793, "drr": 80.1}, {"age": "25-34 года", "income": "Топ 1%", "cost": 9933, "drr": 27.4}, {"age": "35-44 года", "income": "2–5%", "cost": 34353, "drr": 60.3}, {"age": "35-44 года", "income": "6–10%", "cost": 32417, "drr": 62.1}, {"age": "35-44 года", "income": "Остальные", "cost": 230337, "drr": 104.4}, {"age": "35-44 года", "income": "Топ 1%", "cost": 6534, "drr": 49.9}, {"age": "45-54 года", "income": "2–5%", "cost": 46065, "drr": 67.5}, {"age": "45-54 года", "income": "6–10%", "cost": 53977, "drr": 55.9}, {"age": "45-54 года", "income": "Остальные", "cost": 353605, "drr": 105.1}, {"age": "45-54 года", "income": "Топ 1%", "cost": 9427, "drr": 107.1}, {"age": "Младше 18", "income": "2–5%", "cost": 0, "drr": null}, {"age": "Младше 18", "income": "6–10%", "cost": 976, "drr": 976.0}, {"age": "Младше 18", "income": "Остальные", "cost": 11814, "drr": 211.0}, {"age": "Младше 18", "income": "Топ 1%", "cost": 0, "drr": null}, {"age": "Не определен", "income": "2–5%", "cost": 2528, "drr": 168.5}, {"age": "Не определен", "income": "6–10%", "cost": 2750, "drr": 171.9}, {"age": "Не определен", "income": "Остальные", "cost": 21138, "drr": 81.0}, {"age": "Не определен", "income": "Топ 1%", "cost": 1981, "drr": 52.1}, {"age": "Старше 55", "income": "2–5%", "cost": 33724, "drr": 43.1}, {"age": "Старше 55", "income": "6–10%", "cost": 57303, "drr": 59.3}, {"age": "Старше 55", "income": "Остальные", "cost": 480518, "drr": 70.3}, {"age": "Старше 55", "income": "Топ 1%", "cost": 9352, "drr": 31.7}], "zero_rev_waste": 240887, "zero_rev_count": 12210, "loss_spend": 572586, "loss_share": 33.9};
+const fmt=n=>n==null?'—':Math.round(n).toLocaleString('ru-RU');
+const money=n=>fmt(n)+' ₽';
+const drrClass=v=>v==null?'':v<70?'drr-good':v<=95?'drr-mid':'drr-bad';
+const drrPill=v=>v==null?'<span class="small">—</span>':`<span class="pill ${drrClass(v)}">${v.toFixed(1)}%</span>`;
+// heat color by DRR: green(low)->red(high)
+function heatColor(v){
+  if(v==null) return '#2a3550';
+  const x=Math.max(35,Math.min(140,v));
+  const t=(x-35)/(140-35);
+  const r=Math.round(80+t*(224-80)), g=Math.round(200-t*(200-104)), b=Math.round(130-t*(130-95));
+  return `rgb(${r},${g},${b})`;
+}
+Chart.defaults.color='#8fa0bd'; Chart.defaults.borderColor='#2a3550'; Chart.defaults.font.family="Segoe UI";
+
+// KPIs
+const T=D.totals;
+k_cost.textContent=money(T.cost); k_rev.textContent=money(T.rev);
+k_drr.textContent=T.drr+'%'; k_conv.textContent=fmt(T.conv);
+k_clicks.textContent=fmt(T.clicks); k_cr.textContent=T.cr+'%';
+
+// tabs
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active'); document.getElementById(t.dataset.p).classList.add('active');
+});
+
+// month chart
+new Chart(chMonth,{data:{labels:D.month.map(m=>m.m),datasets:[
+  {type:'bar',label:'Расход',data:D.month.map(m=>m.cost),backgroundColor:'#e0b87255',borderColor:'#e0b872',borderWidth:1,yAxisID:'y'},
+  {type:'bar',label:'Доход',data:D.month.map(m=>m.rev),backgroundColor:'#6fa8dc55',borderColor:'#6fa8dc',borderWidth:1,yAxisID:'y'},
+  {type:'line',label:'ДРР %',data:D.month.map(m=>m.drr),borderColor:'#ef948c',backgroundColor:'#ef948c',tension:.3,yAxisID:'y1',pointRadius:3}
+]},options:{responsive:true,interaction:{mode:'index',intersect:false},scales:{
+  y:{position:'left',title:{display:true,text:'₽'}},y1:{position:'right',grid:{drawOnChartArea:false},title:{display:true,text:'ДРР %'},suggestedMax:180}},
+  plugins:{legend:{position:'bottom'}}}});
+
+// drr by cuts
+const cuts=[['Поиск',D.placement.find(x=>x.name=='Поиск').drr],['Сети',D.placement.find(x=>x.name=='Сети').drr],
+  ['Десктоп',D.device[1].drr],['Смартфон',D.device[0].drr],['Топ1% дох.',D.income[3].drr],['Масс. доход',D.income[0].drr],
+  ['55+',D.age[0].drr],['18-24',D.age.find(x=>x.name=='18-24 года').drr],['Ретаргет.',D.targ.find(x=>x.name=='Офферный ретаргетинг').drr]];
+new Chart(chDrr,{type:'bar',data:{labels:cuts.map(c=>c[0]),datasets:[{label:'ДРР %',data:cuts.map(c=>c[1]),
+  backgroundColor:cuts.map(c=>heatColor(c[1]))}]},options:{indexAxis:'y',plugins:{legend:{display:false},
+  tooltip:{callbacks:{label:c=>'ДРР '+c.raw+'%'}}},scales:{x:{title:{display:true,text:'ДРР % (100% = безубыток)'}}}}});
+
+// segment bar helper
+function barChart(ctx,rows,color){
+  new Chart(ctx,{type:'bar',data:{labels:rows.map(r=>r.name),datasets:[
+    {label:'Расход ₽',data:rows.map(r=>r.cost),backgroundColor:'#e0b87288',borderColor:'#e0b872',borderWidth:1,yAxisID:'y',order:2},
+    {type:'line',label:'ДРР %',data:rows.map(r=>r.drr),borderColor:'#ef948c',backgroundColor:'#ef948c',yAxisID:'y1',order:1,pointRadius:4,tension:.2}
+  ]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{title:{display:true,text:'₽'}},
+   y1:{position:'right',grid:{drawOnChartArea:false},title:{display:true,text:'ДРР %'}}}}});
+}
+barChart(chIncome,D.income.filter(r=>r.cost>0));
+barChart(chDevice,D.device.filter(r=>r.cost>1000));
+barChart(chAge,D.age.filter(r=>r.cost>5000));
+barChart(chGender,D.gender);
+
+// heatmaps
+function heat(el,rows,rowKey,colKey,rowsOrder,colsOrder){
+  const map={}; rows.forEach(r=>map[r[rowKey]+'|'+r[colKey]]=r);
+  let html=`<div class="hm" style="grid-template-columns:110px repeat(${colsOrder.length},1fr)">`;
+  html+=`<div class="cell hd"></div>`+colsOrder.map(c=>`<div class="cell hd">${c}</div>`).join('');
+  rowsOrder.forEach(rk=>{
+    html+=`<div class="cell hd" style="text-align:left">${rk}</div>`;
+    colsOrder.forEach(ck=>{
+      const r=map[rk+'|'+ck];
+      if(!r||r.cost<300){html+=`<div class="cell" style="background:#1a2234;color:#4a5878">·</div>`;return;}
+      html+=`<div class="cell" style="background:${heatColor(r.drr)}" title="ДРР ${r.drr==null?'—':r.drr+'%'} · расход ${money(r.cost)}">
+        ${r.drr==null?'—':r.drr+'%'}<br><span style="font-size:10px;opacity:.8">${(r.cost/1000).toFixed(0)}k</span></div>`;
+    });
+  });
+  html+='</div>'; el.innerHTML=html;
+}
+heat(hmIncDev,D.inc_dev,'income','device',['Топ 1%','2–5%','6–10%','Остальные'],['Десктопы','Смартфоны','Планшеты']);
+heat(hmAgeInc,D.age_inc,'age','income',['Старше 55','45-54 года','35-44 года','25-34 года','18-24 года','Младше 18'],['Топ 1%','2–5%','6–10%','Остальные']);
+
+// tables
+function table(el,rows,cols){
+  let h='<table><thead><tr>'+cols.map(c=>`<th>${c.t}</th>`).join('')+'</tr></thead><tbody>';
+  rows.forEach(r=>{h+='<tr>'+cols.map(c=>`<td>${c.f(r)}</td>`).join('')+'</tr>';});
+  el.innerHTML=h+'</tbody></table>';
+}
+const cDRR={t:'ДРР',f:r=>drrPill(r.drr)};
+const segRows=[
+ {name:'— ПОЛ —'},...D.gender,{name:'— ВОЗРАСТ —'},...D.age,{name:'— ДОХОД —'},...D.income,{name:'— УСТРОЙСТВО —'},...D.device.filter(r=>r.cost>10)];
+function segTbl(){
+  let h='<table><thead><tr><th>Сегмент</th><th>Расход</th><th>Доля</th><th>Доход</th><th>Конв.</th><th>CPA</th><th>CR</th><th>ДРР</th></tr></thead><tbody>';
+  segRows.forEach(r=>{
+    if(!r.cost&&!r.drr){h+=`<tr><td colspan="8" style="color:var(--accent);font-weight:600;font-size:11px;letter-spacing:.5px">${r.name}</td></tr>`;return;}
+    h+=`<tr><td>${r.name}</td><td>${money(r.cost)}</td><td>${r.share}%</td><td>${money(r.rev)}</td><td>${fmt(r.conv)}</td><td>${fmt(r.cpa)} ₽</td><td>${r.cr==null?'—':r.cr+'%'}</td><td>${drrPill(r.drr)}</td></tr>`;
+  });
+  segTable.innerHTML=h+'</tbody></table>';
+}
+segTbl();
+
+// geo
+const geo15=D.region.slice(0,15);
+new Chart(chGeo,{type:'bar',data:{labels:geo15.map(r=>r.name),datasets:[
+ {label:'Расход ₽',data:geo15.map(r=>r.cost),backgroundColor:geo15.map(r=>heatColor(r.drr)),yAxisID:'y'}
+]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const r=geo15[c.dataIndex];return [`Расход ${money(r.cost)}`,`ДРР ${r.drr}%`,`Конв. ${r.conv}`];}}}},scales:{x:{title:{display:true,text:'Расход ₽ (цвет = ДРР)'}}}}});
+const sorted=[...D.region].filter(r=>r.cost>8000).sort((a,b)=>a.drr-b.drr);
+let gl='<div style="display:flex;gap:16px"><div style="flex:1"><div class="small mb" style="color:#7fd6a8;font-weight:600">🏆 Лучшие</div>';
+sorted.slice(0,8).forEach(r=>gl+=`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)"><span>${r.name}</span>${drrPill(r.drr)}</div>`);
+gl+='</div><div style="flex:1"><div class="small mb" style="color:#ef948c;font-weight:600">⚠️ Убыточные</div>';
+sorted.slice(-8).reverse().forEach(r=>gl+=`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)"><span>${r.name}</span>${drrPill(r.drr)}</div>`);
+gl+='</div></div>'; geoLeaders.innerHTML=gl;
+table(geoTable,D.region,[{t:'Регион',f:r=>r.name},{t:'Расход',f:r=>money(r.cost)},{t:'Доля',f:r=>r.share+'%'},{t:'Доход',f:r=>money(r.rev)},{t:'Конв.',f:r=>fmt(r.conv)},{t:'CPA',f:r=>fmt(r.cpa)+' ₽'},cDRR]);
+
+// channels
+new Chart(chPlace,{type:'bar',data:{labels:D.placement.map(r=>r.name),datasets:[
+ {label:'Расход ₽',data:D.placement.map(r=>r.cost),backgroundColor:'#e0b87288',yAxisID:'y'},
+ {type:'line',label:'ДРР %',data:D.placement.map(r=>r.drr),borderColor:'#ef948c',pointRadius:5,yAxisID:'y1'}
+]},options:{plugins:{legend:{position:'bottom'}},scales:{y1:{position:'right',grid:{drawOnChartArea:false}}}}});
+new Chart(chTarg,{type:'bar',data:{labels:D.targ.map(r=>r.name.replace('Условие подбора аудитории','Аудитории')),datasets:[
+ {label:'Расход ₽',data:D.targ.map(r=>r.cost),backgroundColor:D.targ.map(r=>heatColor(r.drr)),yAxisID:'y'}
+]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'ДРР '+(D.targ[c.dataIndex].drr??'—')+'%'}}}}});
+table(campTable,D.campaign,[{t:'Кампания',f:r=>'<span style="font-size:12px">'+r.name+'</span>'},{t:'Расход',f:r=>money(r.cost)},{t:'Доля',f:r=>r.share+'%'},{t:'Доход',f:r=>money(r.rev)},{t:'Конв.',f:r=>fmt(r.conv)},cDRR]);
+table(targTable,D.targ,[{t:'Тип таргетинга',f:r=>r.name},{t:'Расход',f:r=>money(r.cost)},{t:'Доля',f:r=>r.share+'%'},{t:'Доход',f:r=>money(r.rev)},{t:'Конв.',f:r=>fmt(r.conv)},{t:'CPA',f:r=>fmt(r.cpa)+' ₽'},cDRR]);
+
+// findings
+const findings=[
+ {tag:'Аллокация · масштаб слива',t:'54% бюджета уходит в самый убыточный сегмент',x:'Ячейка «Массовый доход × Смартфоны» = 909 464 ₽ (54% всех затрат) при ДРР 99.4% — фактически в ноль. Это единственный крупнейший источник потерь. Тот же массовый доход на десктопе даёт ДРР 67.8%.'},
+ {tag:'Обратная корреляция',t:'Чем богаче аудитория — тем ниже ДРР (лучше)',x:'Топ 1% — ДРР 41.6%, 2–5% — 52.9%, 6–10% — 64.5%, «Остальные» — 86.9%. Но на «Остальных» приходится 77% бюджета. Обеспеченные сегменты жертвуют охотнее и крупнее, но почти не откручиваются.'},
+ {tag:'Устройство',t:'Десктоп конвертит в 1.9 раза лучше смартфона',x:'CR десктопа 7.11% против 3.82% на смартфоне; ДРР 64.2% против 85.7%. При этом смартфоны получают 68% бюджета. Вероятная причина — «тяжёлая» мобильная посадочная/форма на Tilda.'},
+ {tag:'Гео · чистый слив',t:'240 887 ₽ (14%) — в регионах с нулевым доходом',x:'2 831 регион получил расход, но не принёс ни рубля. Это прямой кандидат на отключение или понижающие корректировки.'},
+ {tag:'Гео · парадокс',t:'Спутники Москвы бьют города-миллионники',x:'Химки (ДРР 30.7%), Балашиха (34.6%), Королёв (52.8%), Владимир (56.8%) — топ по эффективности. А миллионники убыточны: Екатеринбург 130%, Краснодар 145%, Челябинск 128%, Воронеж 114%. Деньги там, где выше платёжеспособность, а не где больше населения.'},
+ {tag:'Возраст · нелинейность',t:'Кривая ДРР по возрасту — U-образная',x:'Лучший ДРР у полюсов активной аудитории: 55+ (65.4%) и 25–34 (65.8%). А «серединка» 45–54 (90.8%) и 35–44 (88.5%) при этом съедает 45% бюджета. Младше 18 (224%) и 18–24 (98%) — чистый убыток.'},
+ {tag:'Канал · недомасштаб',t:'Поиск и ретаргетинг эффективнее, но зажаты',x:'Поиск — ДРР 63.5% (12% бюджета), офферный ретаргетинг — 57.6% (0.1% бюджета!). Сети берут 88% бюджета при ДРР 79.6%. Лучшие по возврату каналы почти не финансируются.'},
+ {tag:'Таргетинг',t:'Ручные «Фразы» убыточны, автоматика — в плюс',x:'«Фраза» — ДРР 131.8%, тогда как товарный фильтр (76.4%) и автотаргетинг (73.2%) прибыльны. Ручные ключи в текущем виде сжигают бюджет.'},
+ {tag:'Сезонность',t:'Январь — лучший месяц (Рождество/Крещение)',x:'Январь 2026: ДРР 66.5% при максимальном доходе 416 300 ₽. Религиозные праздники и посты дают всплеск щедрости — под них стоит планировать бюджет и креативы (родительские субботы, Пасха, посты).'},
+ {tag:'Пол',t:'Женщины — ядро дохода, мужчины дороже',x:'Женщины: 64% дохода, ДРР 74.5%. Мужчины: ДРР 84.6% при более высоком CR (5.65%) — кликают, но реже доводят пожертвование до конца.'},
+ {tag:'Скрытый нюанс',t:'Высокий CR ≠ низкий ДРР',x:'Мужчины и молодёжь дают более высокий CR, но худший ДРР — значит, они жертвуют мелкими суммами. Оптимизация по числу конверсий вводит в заблуждение: важна ценность пожертвования, а она в Директ сейчас не передаётся.'}
+];
+findingsList.innerHTML=findings.map(f=>`<div class="finding"><div class="tag">${f.tag}</div><h4 style="margin:4px 0 6px;font-size:15px">${f.t}</h4><p class="small" style="font-size:13px;line-height:1.6">${f.x}</p></div>`).join('');
+
+// ideas
+const ideas=[
+ // optimization
+ {c:'opt',t:'Разделить главный фид-кампанию по устройству и доходу',imp:'Очень высокое',eff:'Средняя',x:'Вынести смартфоны с массовым доходом (909k ₽, ДРР 99%) в отдельную кампанию с понижающими корректировками либо жёстким tCPA. Освободившийся бюджет — на десктоп и обеспеченные сегменты (ДРР 42–68%).'},
+ {c:'opt',t:'Передать ценность пожертвования в Метрику и включить оптимизацию по ДРР/ценности',imp:'Очень высокое',eff:'Средняя',x:'Сейчас автостратегия оптимизируется по числу конверсий, игнорируя размер пожертвования (от 300 до 4500 ₽). Передача dynamic value + стратегия «целевая доля рекламных расходов» — главный рычаг снижения ДРР.'},
+ {c:'opt',t:'Корректировки по платёжеспособности',imp:'Высокое',eff:'Низкая',x:'Повышающие ставки на Топ 1% / 2–5% / 6–10% (ДРР 42–64%), понижающие — на «Остальные» на смартфонах. Быстрая правка в интерфейсе.'},
+ {c:'opt',t:'Гео-чистка: отключить 2 831 регион без дохода',imp:'Высокое',eff:'Низкая',x:'Вернуть 240 887 ₽ (14% бюджета) из регионов с нулевой отдачей. Понизить ставки в убыточных миллионниках (Екатеринбург, Краснодар, Челябинск, Воронеж), поднять — в спутниках Москвы и Владимирской области (домашний регион обители).'},
+ {c:'opt',t:'Корректировки по возрасту',imp:'Среднее',eff:'Низкая',x:'Отключить «младше 18» (ДРР 224%), понизить 18–24 (98%). Поднять 55+ и 25–34. Аккуратно с 45–54: объём большой, но ДРР 91% — резать по под-сегментам (доход/устройство), а не целиком.'},
+ {c:'opt',t:'Остановить и пересобрать убыточные кампании',imp:'Среднее',eff:'Низкая',x:'seti_rf_zapiski (ДРР 252%), rsy_rf_clicks-tCPA (149%), seti_..svitie (121%), «Фраза»-таргетинг (132%) — либо стоп, либо перезапуск с новыми условиями. Бюджет — в feed-poisk (59%).'},
+ {c:'opt',t:'Масштабировать поиск и ретаргетинг',imp:'Высокое',eff:'Средняя',x:'Поиск (ДРР 63.5%) и офферный ретаргетинг (57.6%) — самые окупаемые каналы, но вместе <13% бюджета. Нарастить поисковые кластеры и построить полноценный ретаргетинг по не-донатившим и прошлым жертвователям.'},
+ {c:'opt',t:'Раздельные tCPA по сегментам',imp:'Среднее',eff:'Низкая',x:'Единый tCPA 800 ₽ не учитывает, что ср. чек 1073 ₽ и сильно разнится по сегментам. Задать более агрессивный tCPA там, где ниже ДРР, и жёсткий — где выше.'},
+ // clusters
+ {c:'clust',t:'Матрица «Святой × жизненная нужда» — расширить поисковый кластер',imp:'Очень высокое',eff:'Средняя',x:'В аккаунте уже работают Спиридон→деньги, Пантелеймон/Лука/Матрона→здоровье, Сергий→учёба. Достроить: Пётр и Феврония→семья/брак, Ксения Петербургская→замужество, «Неупиваемая Чаша»/Вонифатий/Моисей Мурин→зависимости, Николай→дорога/защита, Матрона→зачатие детей. Высокоинтентные запросы = лучший ДРР.'},
+ {c:'clust',t:'Кластер «заказать требы онлайн»',imp:'Высокое',eff:'Низкая',x:'Молебен онлайн, сорокоуст, неусыпаемая псалтырь, панихида, поминовение, свеча онлайн, записка о здравии / о упокоении. Прямой транзакционный интент, близкий к продукту «записка».'},
+ {c:'clust',t:'Сезонно-календарный кластер',imp:'Высокое',eff:'Средняя',x:'Родительские субботы (Дмитриевская, Троицкая, Мясопустная), Радоница, Великий и Рождественский посты, Пасха, Крещение. Январь уже показывает лучший ДРР — расширить на все пиковые даты с отдельными объявлениями и графиком бюджета.'},
+ {c:'clust',t:'Кластер «пожертвование / благотворительность»',imp:'Среднее',eff:'Низкая',x:'Пожертвование монастырю/храму, помощь церкви, восстановление храма, православная благотворительность, а также брендовые запросы других обителей и фондов.'},
+ {c:'clust',t:'Военная тематика (молебен о воине)',imp:'Среднее',eff:'Средняя',x:'Молебен о здравии воина, за военнослужащего, о мире — актуальный и эмоционально сильный интент. Проверить на модерацию и уместность тона.'},
+ // messaging
+ {c:'msg',t:'Тест «монахи молятся о вас ежедневно» (реципрокность)',imp:'Высокое',eff:'Низкая',x:'Сместить оффер с «дай кирпичик» на духовный возврат жертвователю — за указанных в записке братия молится на богослужениях. Это ключевой мотив в благотворительности верующих.'},
+ {c:'msg',t:'Прогресс и конкретика в объявлениях',imp:'Среднее',eff:'Низкая',x:'Перенести с посадочной цифры прогресса: «собрано 42%», «10 записок = оконный проём», «1 записка = 10 кирпичей», «осталось 8000 кирпичей». Осязаемый результат повышает CR.'},
+ {c:'msg',t:'Сообщения на рост среднего чека',imp:'Очень высокое',eff:'Средняя',x:'Поскольку метрика — ДРР, важнее не число, а сумма пожертвования. Тестировать оффер «поминание на 40 дней / на год», «именной кирпич с табличкой», ктиторство — крупные чеки радикально улучшают ДРР.'},
+ {c:'msg',t:'Наследие и утрата',imp:'Среднее',eff:'Низкая',x:'«Храм взорвали в 1922-м — восстановим всем миром», «монастырю 300 лет, сегодня он ждёт помощи». Исторический нарратив обители силён — вынести его в креативы и ПромоСтраницы РСЯ.'},
+ {c:'msg',t:'Отдельные объявления под обеспеченный десктоп',imp:'Среднее',eff:'Низкая',x:'Для Топ 1%/2–5% на десктопе — язык крупного вклада (попечительство, меценатство, налоговый/духовный смысл), а не «300 рублей». Под их мотивацию — свой посыл.'},
+ // landing
+ {c:'land',t:'Оптимизировать мобильную посадочную и форму',imp:'Очень высокое',eff:'Высокая',x:'68% трафика — мобайл, но CR там 3.8% против 7.1% на десктопе. Ускорить загрузку Tilda, сократить форму записки, добавить СБП / Apple Pay / Google Pay, экспресс-путь «1 имя в один тап».'},
+ {c:'land',t:'Интент-лендинги под кластеры «святой × нужда»',imp:'Высокое',eff:'Высокая',x:'Отдельные посадочные: «записка о здравии», «о упокоении», «молебен Спиридону о достатке», «об исцелении Пантелеймону». Совпадение запрос→страница поднимает CR и снижает ДРР.'},
+ {c:'land',t:'Пресеты сумм и рекуррент',imp:'Очень высокое',eff:'Средняя',x:'Готовые суммы (100/300/1000/5000 ₽) и опция ежемесячного пожертвования (подписка). Рекуррент превращает разовый донат в поток при нулевом CAC — сильнейший долгосрочный драйвер ДРР.'},
+ {c:'land',t:'Усилить блок доверия',imp:'Среднее',eff:'Низкая',x:'Вывести реквизиты, фонд «Купола», фото/видео прогресса, отчёты, книгу благотворителей выше на первый экран. Для обеспеченной аудитории прозрачность = решающий фактор.'},
+ {c:'land',t:'Интерактив «выбери, что восстановить»',imp:'Среднее',eff:'Высокая',x:'Калькулятор/квиз: окно / купол / иконостас / кирпич — с моментальным пересчётом суммы. Развивает уже имеющийся на сайте блок «хочу помочь конкретному объекту», вовлекает и повышает чек.'},
+ // other
+ {c:'other',t:'Полноценный ретаргетинг и look-alike',imp:'Высокое',eff:'Средняя',x:'Сегменты: посетители без доната, прошлые жертвователи (повторный донат в благотворительности огромен), брошенная форма. Look-alike от доноров с высоким чеком (Топ 1%/2–5%).'},
+ {c:'other',t:'Email/CRM-цепочки на повторные пожертвования',imp:'Высокое',eff:'Средняя',x:'Форма уже собирает email. Прогрев: отчёты о стройке, истории, приглашения к постам/праздникам → повторные донаты почти бесплатно, что резко улучшает совокупный ДРР.'},
+ {c:'other',t:'Планирование бюджета под сезонность',imp:'Среднее',eff:'Низкая',x:'Наращивать бюджет в высокие по ДРР периоды (январь, посты, родительские субботы) и сжимать в низкие (лето: май–июль дают меньший объём). Календарь щедрости = календарь ставок.'},
+ {c:'other',t:'ПромоСтраницы Яндекса под эмоциональный нарратив',imp:'Среднее',eff:'Средняя',x:'История обители (отшельник Серапион, разрушение НКВД, возрождение) идеальна для длинного сторителлинга ПромоСтраниц — верхний уровень воронки с последующим ретаргетингом на записку.'},
+ {c:'other',t:'A/B прогресс-бара и счётчиков на сайте',imp:'Низкое',eff:'Низкая',x:'Живой счётчик собранных средств, «X человек помогли сегодня», анимация заполнения стены. Микро-оптимизации CR без затрат на трафик.'}
+];
+const impCls=v=>v.includes('Очень')?'b-imp':'b-imp';
+function renderIdeas(f){
+  const list=ideas.filter(i=>f=='all'||i.c==f);
+  ideasList.innerHTML=list.map((i,n)=>`<div class="idea"><div class="top"><div>
+   <h4><span class="num">${n+1}.</span>${i.t}</h4></div>
+   <div class="badges"><span class="b b-imp">влияние: ${i.imp}</span><span class="b b-eff">сложность: ${i.eff}</span></div></div>
+   <p style="margin-top:8px">${i.x}</p></div>`).join('');
+}
+renderIdeas('all');
+document.querySelectorAll('#ideaFilter .fbtn').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#ideaFilter .fbtn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); renderIdeas(b.dataset.f);
+});
+</script>
+</body>
+</html>
